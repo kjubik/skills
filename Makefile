@@ -1,4 +1,4 @@
-.PHONY: skill
+.PHONY: skill link
 
 # Usage: make skill my-skill
 # Second goal is taken as the skill name; a no-op rule stops make building it.
@@ -28,3 +28,19 @@ skill:
 	@mkdir -p "$(CLAUDE_SKILLS_DIR)"
 	@ln -s "$(CURDIR)/skills/$(name)" "$(CLAUDE_SKILLS_DIR)/$(name)"
 	@echo "created skills/$(name), linked at $(CLAUDE_SKILLS_DIR)/$(name)"
+
+# Usage: make link
+# Symlink every skills/* directory into $(CLAUDE_SKILLS_DIR); existing entries are left alone.
+link:
+	@mkdir -p "$(CLAUDE_SKILLS_DIR)"
+	@for dir in "$(CURDIR)"/skills/*/; do \
+		name=$$(basename "$$dir"); \
+		target="$(CLAUDE_SKILLS_DIR)/$$name"; \
+		if [ -L "$$target" ] && [ "$$(readlink "$$target")" = "$(CURDIR)/skills/$$name" ]; then \
+			echo "ok      $$name"; \
+		elif [ -e "$$target" ] || [ -L "$$target" ]; then \
+			echo "skipped $$name ($$target exists)" >&2; \
+		else \
+			ln -s "$(CURDIR)/skills/$$name" "$$target" && echo "linked  $$name"; \
+		fi; \
+	done
