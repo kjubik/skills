@@ -15,7 +15,7 @@ skill:
 	@test -n "$(name)" || { echo "usage: make skill <skill-name>"; exit 1; }
 	@test ! -e "skills/$(name)" || { echo "skills/$(name) already exists"; exit 1; }
 	@test ! -e "$(CLAUDE_SKILLS_DIR)/$(name)" -a ! -L "$(CLAUDE_SKILLS_DIR)/$(name)" || { echo "$(CLAUDE_SKILLS_DIR)/$(name) already exists"; exit 1; }
-	@mkdir -p "skills/$(name)/agents"
+	@mkdir -p "skills/$(name)"
 	@title=$$(echo "$(name)" | sed -E 's/(^|-)(.)/\1\U\2/g; s/-/ /g'); \
 	printf '%s\n' \
 		'---' \
@@ -24,13 +24,7 @@ skill:
 		'disable-model-invocation: true' \
 		'---' \
 		'' \
-		"# $$title" > "skills/$(name)/SKILL.md"; \
-	printf '%s\n' \
-		'interface:' \
-		"  display_name: \"$$title\"" \
-		'  short_description: "TODO"' \
-		'policy:' \
-		'  allow_implicit_invocation: false' > "skills/$(name)/agents/openai.yaml"
+		"# $$title" > "skills/$(name)/SKILL.md"
 	@mkdir -p "$(CLAUDE_SKILLS_DIR)"
 	@ln -s "$(CURDIR)/skills/$(name)" "$(CLAUDE_SKILLS_DIR)/$(name)"
 	@echo "created skills/$(name), linked at $(CLAUDE_SKILLS_DIR)/$(name)"
