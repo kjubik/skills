@@ -1,4 +1,4 @@
-.PHONY: skill link
+.PHONY: skill link update
 
 # Usage: make skill my-skill
 # Second goal is taken as the skill name; a no-op rule stops make building it.
@@ -44,3 +44,9 @@ link:
 			ln -s "$(CURDIR)/skills/$$name" "$$target" && echo "linked  $$name"; \
 		fi; \
 	done
+
+# Usage: make update
+# Fast-forward from origin, then link any newly added skills.
+update:
+	@git pull --ff-only
+	@$(MAKE) --no-print-directory link
