@@ -1,5 +1,0 @@
-interface:
-  display_name: "Dunno"
-  short_description: "You asked, the user did not know how to respond."
-policy:
-  allow_implicit_invocation: false
